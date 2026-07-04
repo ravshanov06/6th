@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ehtimollar Nazariyasi va Statistika · 50 savol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0d0e12;
+            color: #f0f2f6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .quiz-container {
+            background: #161822;
+            border: 1px solid #26293b;
+            border-radius: 18px;
+            padding: 28px 32px;
+            width: 100%;
+            max-width: 820px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+            max-height: 98vh;
+            overflow-y: auto;
+        }
+        .quiz-container::-webkit-scrollbar { width: 4px; }
+        .quiz-container::-webkit-scrollbar-track { background: #161822; }
+        .quiz-container::-webkit-scrollbar-thumb { background: #2e334c; border-radius: 10px; }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .progress-bar {
+            font-size: 0.78rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .score-display { color: #10b981; font-weight: 600; }
+        .section-badge {
+            display: inline-block;
+            background: #1f2a3f;
+            padding: 3px 16px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #8db0e0;
+            letter-spacing: 0.4px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 22px;
+            color: #f3f5f9;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .option-btn {
+            background: transparent;
+            border: 1px solid #2e334c;
+            color: #e8ecf5;
+            padding: 12px 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            width: 100%;
+            line-height: 1.5;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #1f2235;
+            border-color: #6a7fa0;
+        }
+        .option-btn.correct {
+            background: rgba(16,185,129,0.16) !important;
+            border-color: #10b981 !important;
+            color: #34d399;
+            font-weight: 500;
+        }
+        .option-btn.incorrect {
+            background: rgba(239,68,68,0.16) !important;
+            border-color: #ef4444 !important;
+            color: #f87171;
+        }
+        .option-btn.show-correct {
+            background: rgba(16,185,129,0.16) !important;
+            border-color: #10b981 !important;
+            color: #34d399;
+            font-weight: 500;
+        }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        .option-btn.correct.disabled { opacity: 1; }
+        .option-btn.show-correct.disabled { opacity: 1; }
+        .next-btn-container {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .next-btn {
+            background: #f0f2f6;
+            color: #0d0e12;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .next-btn:hover { opacity: 0.85; transform: scale(1.02); }
+        .next-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .score-screen { text-align: center; padding: 30px 0; }
+        .score-screen h2 { font-size: 2.2rem; margin-bottom: 8px; }
+        .final-score { font-size: 1.2rem; color: #9ca3af; margin-bottom: 30px; }
+        .final-score span { color: #10b981; font-weight: 700; font-size: 1.8rem; }
+        .restart-btn {
+            background: #f0f2f6;
+            color: #0d0e12;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.2s;
+        }
+        .restart-btn:hover { opacity: 0.85; }
+        @media (max-width: 600px) {
+            .quiz-container { padding: 16px; }
+            .question-text { font-size: 1.05rem; }
+            .option-btn { font-size: 0.85rem; padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" id="quiz">
+        <div class="top-bar">
+            <div class="progress-bar" id="progress">Savol 1 / 50</div>
+            <div class="progress-bar score-display" id="scoreDisplay">✅ 0</div>
+        </div>
+        <div class="section-badge" id="sectionBadge">Ehtimollar Nazariyasi va Statistika</div>
+        <div class="question-text" id="question"></div>
+        <div class="options-container" id="options"></div>
+        <div class="next-btn-container">
+            <button class="next-btn" id="nextBtn" disabled>Keyingi →</button>
+        </div>
+    </div>
+
+    <script>
+        const QUIZ_DATA = [
+            { q: "Uchta kub tashlashda yig'indining 16 dan oshmaslik ehtimoli?", opts: ["106/108", "7/216", "1/2", "1/216"], correct: 0 },
+            { q: "10 ta shardan 6 tasi oq, 2 ta shar olinganda ikkalasi oq bo'lish ehtimoli?", opts: ["1/3", "1/45", "2/3", "1/10"], correct: 0 },
+            { q: "P(A+B)=0.8 va P(A)=0.5 bo'lsa P(ĀB) ehtimoli?", opts: ["0.3", "0", "2/3", "1/2"], correct: 0 },
+            { q: "25 ta mahsulotdan 5 tasi sifatsiz, 3 tasi olinganda uchchalasi sifatli bo'lish ehtimoli?", opts: ["114/230", "1/2", "58/115", "11/230"], correct: 0 },
+            { q: "Birinchi mergan nishonga 0.8, ikkinchisi 0.7 tegsa, bitta o'q tegish ehtimoli?", opts: ["19/50", "0.35", "0.56", "0.5"], correct: 0 },
+            { q: "10 ta shardan 6 tasi oq, ketma-ket ikkita olinganda ikkinchisi oq bo'lish ehtimoli?", opts: ["6/10", "1/5", "1/3", "2/3"], correct: 0 },
+            { q: "8 ta shardan 5 tasi oq, ikkita olinganda ikkalasi oq bo'lish ehtimoli?", opts: ["5/14", "25/64", "10/16", "9/64"], correct: 0 },
+            { q: "Uchta tanga tashlashda hammasi bir tomondan tushish ehtimoli?", opts: ["1/4", "1/8", "3/4", "3/2"], correct: 0 },
+            { q: "Mahsulotning sifatli bo'lish ehtimoli 0.7 bo'lsa, ikkitadan bittasi sifatli bo'lish ehtimoli?", opts: ["21/50", "0.21", "0.09", "0.49"], correct: 0 },
+            { q: "A va B bog'liqsiz, P(A)=0.6, P(B)=0.5 bo'lsa, P(A+B)?", opts: ["0.8", "1", "1.1", "6/5"], correct: 0 },
+            { q: "A va B birgalikda bo'lmagan, P(A+B)=0.9, P(B)=0.5 bo'lsa P(A)?", opts: ["0.4", "0.45", "5/9", "0.5"], correct: 0 },
+            { q: "Ikki hodisa orasida qaysi munosabat to'g'ri?", opts: ["A+B = Ā·B̄", "Ā+ B̄ = A+B̄", "A·B̄ = Ā·B̄", "A/B = B/A"], correct: 0 },
+            { q: "A va B birgalikda bo'lmagan bo'lsa, qaysi munosabat to'g'ri?", opts: ["P(A+B) = P(A)+P(B)", "P(A+B)<P(A)+P(B)", "P(AB)=P(A)P(B)", "P(A+B)=(1-P(A))(1-P(B))"], correct: 0 },
+            { q: "A va Ā qarama-qarshi hodisalar bo'lsa?", opts: ["P(A)+P(Ā)=1", "P(A)=P(Ā)", "P(A·Ā)>0", "P(A)+P(Ā)=0"], correct: 0 },
+            { q: "Ixtiyoriy ikki hodisa uchun qaysi munosabat to'g'ri?", opts: ["P(A+B) ≤ P(A)+P(B)", "P(A/B)=P(A)-P(B)", "P(A+B)=P(A)+P(B)-P(AB)", "P(B/A)=P(B)-P(A)"], correct: 0 },
+            { q: "5 ta tanga tashlashda bitta ham gerb tushmaslik ehtimoli?", opts: ["1/32", "5/32", "31/32", "1/5"], correct: 0 },
+            { q: "8 ta shardan 5 tasi oq, 4 tasi olinganda 2 tasi oq bo'lish ehtimoli?", opts: ["3/7", "(5/8)⁴", "3/10", "1"], correct: 0 },
+            { q: "3 ta kub tashlashda tushgan sonlar turlicha bo'lish ehtimoli?", opts: ["5/9", "(1/6)³", "4/9", "65/216"], correct: 0 },
+            { q: "Qanday tasodifiy miqdorlar uchun D(ξ+η)=Dξ+Dη tenglik o'rinli?", opts: ["Bog'liqsiz tasodifiy miqdorlar", "Diskret tasodifiy miqdorlar", "Normal taqsimlangan", "Ixtiyoriy"], correct: 0 },
+            { q: "Taqsimot funksiya uchun qaysi xossa o'rinli?", opts: ["Chegaralangan", "O'suvchi", "Davriy", "Uzluksiz"], correct: 0 },
+            { q: "Kubni 50 marta tashlashda tushgan sonlar yig'indisi matematik kutilmasi?", opts: ["175", "35.02", "4.5", "3.5"], correct: 0 },
+            { q: "Hodisa ehtimoli 0.8 bo'lsa, 5 ta tajribada hodisa bajarilgan tajribalar soni matematik kutilmasi?", opts: ["4", "1", "1.3", "3"], correct: 0 },
+            { q: "ξ va η bog'liqsiz, Dξ=4, Dη=9 bo'lsa D(ξ+η)?", opts: ["13", "-2.84", "35", "18"], correct: 0 },
+            { q: "Idishda 5 ta shardan 3 tasi oq, 2 tasi olinganda oq sharlar soni matematik kutilmasi?", opts: ["6/5", "3/2", "1", "5/3"], correct: 0 },
+            { q: "Normal taqsimlangan tasodifiy miqdor uchun M(ξ) = ?", opts: ["a", "δ", "a+δ", "a-δ"], correct: 0 },
+            { q: "(a,b) kesmada tekis taqsimlangan tasodifiy miqdor uchun M(ξ) = ?", opts: ["(a+b)/2", "(a²+b²)/2", "(b³-a³)/12", "0"], correct: 0 },
+            { q: "ξ va η bog'liqsiz va normal taqsimlangan (2,1) va (1,2) bo'lsa, M(ξ+η)?", opts: ["3", "-1", "2", "4"], correct: 0 },
+            { q: "A va B birgalikda bo'lmagan, P(A+B)=0.9, P(B)=0.3 bo'lsa P(A)?", opts: ["0.6", "0.45", "5/9", "0.5"], correct: 0 },
+            { q: "Tasodifiy miqdor dispersiyasi uchun qaysi munosabat noto'g'ri?", opts: ["D(-ξ) = -Dξ", "D(ξ+c)=Dξ", "D(cξ)=c²Dξ", "D(ξ+η)=Dξ+Dη (bog'liqsiz)"], correct: 0 },
+            { q: "Agar ξ va η bog'liqsiz bo'lsa, qaysi munosabat to'g'ri?", opts: ["D(ξ+η)=Dξ+Dη", "M(ξη)=Mξ·Mη", "D(ξη)=Dξ·Dη", "M(ξ+η)=Mξ+Mη"], correct: 0 },
+            { q: "Agar P(A)>0 bo'lsa, B hodisaning A hodisasi ro'y bergandagi shartli ehtimoli?", opts: ["P_A(B) = P(AB)/P(A)", "P_A(B) = P(A)/(P(A)+P(B))", "P_A(B) = (P(A)+P(B))/P(A)", "P_A(B) = P(A)/P(AB)"], correct: 0 },
+            { q: "A va B bog'liq bo'lmagan hodisalar bo'lsa, hech bo'lmaganda birining ro'y berish ehtimoli?", opts: ["P(A+B)=P(A)+P(B)-P(A)P(B)", "P(A-B)=P(A)-P(B)", "P(A+B)=P(A)+P(B)", "P(A+B)=P(A)+P(B)+P(A)P(B)"], correct: 0 },
+            { q: "B₁,B₂,B₃ hodisalar to'la guruhini tashkil qilsa, Bayes formulasi?", opts: ["P_A(B₁)=P(B₁)P_{B₁}(A)/P(A)", "P_A(B₁)=P(AB₁)/P_{B₁}(A)", "P_A(B₁)=P(A)P_{B₁}(A)/P(B₁)", "P_A(B₁)=P(A)P(AB₁)/P(B₂)"], correct: 0 },
+            { q: "Bernulli formulasi P_n(k) = ?", opts: ["C_n^k p^k q^{n-k}, q=1-p", "C_n^k p^{n-k} q^k", "C_n^k p^k q^{n-k}, q=1+p", "C_n^k p^{n-k} q^k, q=1+p"], correct: 0 },
+            { q: "10 ta shardan 3 tasi oq, tavakkaliga olingan sharning qora bo'lish ehtimoli?", opts: ["7/10", "0.3", "0.5", "0.6"], correct: 0 },
+            { q: "Idishda 8 ta shardan 5 tasi oq, 3 tasi qora, 4 ta shar olinganda 2 tasi oq bo'lish ehtimoli?", opts: ["3/7", "(5/8)⁴", "3/10", "1"], correct: 0 },
+            { q: "Mahsulotdan 200 tasi tekshirilganda 25 tasi sifatsiz, sifatli mahsulot nisbiy chastotasi?", opts: ["0.875", "0", "1", "1.25"], correct: 0 },
+            { q: "Nishonga ketma-ket o'q otishda o'q tegishlar soni nisbiy chastotasi 0.6, 12 marta tegmagan bo'lsa necha marta o'q otilgan?", opts: ["30", "20", "22", "14"], correct: 0 },
+            { q: "Markaziy limit teoremaga ko'ra tasodifiy miqdorlarning markazlashtirilgan va normallashtirilgan yig'indisi taqsimot funksiyasi qanday funksiyaga yaqinlashadi?", opts: ["(1/√(2π))∫_{-∞}^x e^{-u²/2} du", "∫_{-∞}^x e^{-u²/2} du", "(1/2)∫_{-∞}^x e^{-u²/2} du", "Puasson taqsimotiga"], correct: 0 },
+            { q: "ξ tasodifiy miqdor taqsimot funksiyasi F(x) bo'lsa, P(ξ<2)?", opts: ["2/9", "2", "2/3", "0"], correct: 0 },
+            { q: "Bernulli sxemasida n ta bog'liq bo'lmagan tajribada A hodisasi roppa-rosa k marta ro'y berish ehtimoli?", opts: ["C_n^k p^k q^{n-k}", "C_n^k p^{n-k} q^k", "C_n^k p^k q^{n-k} (q=1+p)", "C_n^k p^{n-k} q^k (q=1+p)"], correct: 0 },
+            { q: "A va B birgalikda bo'lmagan hodisalar, P(A+B)=0.9, P(B)=0.5 bo'lsa P(A)?", opts: ["0.4", "0.45", "5/9", "0.5"], correct: 0 },
+            { q: "Tasodifiy miqdor dispersiyasi D(ξ) = ?", opts: ["M(ξ²) - (Mξ)²", "M(ξ²) + (Mξ)²", "M(ξ - Mξ)", "M(ξ²)"], correct: 0 },
+            { q: "Matematik kutilma M(ξ) = ?", opts: ["Σ x_i p_i", "Σ x_i p_i²", "Σ x_i² p_i", "Σ x_i"], correct: 0 },
+            { q: "Normal taqsimlangan tasodifiy miqdorning zichlik funksiyasi f(x) = ?", opts: ["(1/(σ√(2π))) e^{-(x-a)²/(2σ²)}", "(1/(σ√π)) e^{-(x-a)²/σ²}", "(1/(2σ√π)) e^{-(x-a)²/(2σ²)}", "(1/σ) e^{-(x-a)²/σ²}"], correct: 0 },
+            { q: "Tekis taqsimlangan tasodifiy miqdorning zichlik funksiyasi f(x) = ?", opts: ["1/(b-a), a≤x≤b", "1/(b-a)", "1/(b-a), a<x<b", "1/(b-a), a≤x<b"], correct: 0 },
+            { q: "Ko'rsatkichli taqsimlangan tasodifiy miqdorning zichlik funksiyasi f(x) = ?", opts: ["λe^{-λx}, x≥0", "λe^{-λx}, x>0", "e^{-λx}, x≥0", "λe^{-λx}"], correct: 0 },
+            { q: "Puasson taqsimoti qanday hodisalarni ifodalaydi?", opts: ["Kam uchraydigan hodisalar", "Ko'p uchraydigan hodisalar", "O'rtacha hodisalar", "Barcha hodisalar"], correct: 0 },
+            { q: "Normal taqsimotning parametrlari nimalar?", opts: ["a - o'rtacha, σ² - dispersiya", "a - dispersiya, σ² - o'rtacha", "a - mediana, σ² - moda", "a - moda, σ² - mediana"], correct: 0 }
+        ];
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        let questions = shuffle([...QUIZ_DATA]);
+        let current = 0, correct = 0, answered = false;
+
+        const quizEl = document.getElementById('quiz');
+        const progressEl = document.getElementById('progress');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const sectionBadge = document.getElementById('sectionBadge');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function render() {
+            if (current >= questions.length) { showScore(); return; }
+            const q = questions[current];
+            progressEl.textContent = `Savol ${current+1} / ${questions.length}`;
+            scoreDisplay.textContent = `✅ ${correct}`;
+            sectionBadge.textContent = "Ehtimollar Nazariyasi va Statistika";
+            questionEl.textContent = q.q;
+            optionsEl.innerHTML = '';
+            const opts = q.opts.map((t, i) => ({ text: t, isCorrect: i === q.correct }));
+            shuffle(opts);
+            opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt.text;
+                btn.dataset.correct = opt.isCorrect;
+                btn.addEventListener('click', () => handleClick(btn, opt.isCorrect));
+                optionsEl.appendChild(btn);
+            });
+            nextBtn.disabled = true;
+            answered = false;
+            nextBtn.textContent = current === questions.length - 1 ? '🏁 Yakunlash' : 'Keyingi →';
+        }
+
+        function handleClick(btn, isCorrect) {
+            if (answered) return;
+            answered = true;
+            const all = optionsEl.querySelectorAll('.option-btn');
+            all.forEach(b => b.classList.add('disabled'));
+            all.forEach(b => { if (b.dataset.correct === 'true') b.classList.add('show-correct'); });
+            if (isCorrect) { btn.classList.add('correct'); correct++; } else { btn.classList.add('incorrect'); }
+            nextBtn.disabled = false;
+        }
+
+        function nextQuestion() { if (!answered) return; current++; render(); }
+
+        function showScore() {
+            const pct = Math.round((correct / questions.length) * 100);
+            const emoji = pct >= 80 ? '🌟' : pct >= 60 ? '💪' : pct >= 40 ? '📚' : '😢';
+            quizEl.innerHTML = `
+                <div class="score-screen">
+                    <h2>${emoji} Test yakunlandi!</h2>
+                    <div class="final-score">
+                        To‘g‘ri javoblar: <span>${correct}</span> / ${questions.length}
+                        <br><span style="font-size:1rem;color:#9ca3af;">(${pct}%)</span>
+                    </div>
+                    <button class="restart-btn" onclick="location.reload()">🔄 Qayta boshlash</button>
+                </div>
+            `;
+        }
+
+        nextBtn.addEventListener('click', nextQuestion);
+        render();
+    </script>
+</body>
+</html>
